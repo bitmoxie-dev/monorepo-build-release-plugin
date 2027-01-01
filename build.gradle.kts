@@ -17,7 +17,7 @@ dependencies {
     implementation(kotlin("stdlib"))
     testImplementation("io.kotest:kotest-runner-junit5:5.9.1")
     testImplementation("io.kotest:kotest-assertions-core:5.9.1")
-    testImplementation("io.kotest:kotest-property:5.9.1")
+    testImplementation("io.kotest:kotest-property:6.3.0")
 }
 
 // Configure source sets for unit, integration, and functional tests
@@ -58,7 +58,7 @@ dependencies {
     // Unit test dependencies
     add("unitTestImplementation", "io.kotest:kotest-runner-junit5:5.9.1")
     add("unitTestImplementation", "io.kotest:kotest-assertions-core:5.9.1")
-    add("unitTestImplementation", "io.kotest:kotest-property:5.9.1")
+    add("unitTestImplementation", "io.kotest:kotest-property:6.3.0")
     add("unitTestImplementation", "io.kotest:kotest-framework-datatest:5.9.1")
     add("unitTestImplementation", "io.mockk:mockk:1.13.13")
 
