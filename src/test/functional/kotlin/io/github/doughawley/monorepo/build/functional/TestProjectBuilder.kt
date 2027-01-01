@@ -36,7 +36,7 @@ class TestProjectBuilder(private val projectDir: File) {
         return this
     }
 
-    fun applyPlugin(pluginId: String = "io.github.doug-hawley.monorepo-build-release-plugin"): TestProjectBuilder {
+    fun applyPlugin(pluginId: String = "com.bitmoxie.monorepo-build-release-plugin"): TestProjectBuilder {
         pluginApplied = true
         return this
     }
@@ -51,7 +51,7 @@ class TestProjectBuilder(private val projectDir: File) {
         val rootBuild = if (pluginApplied) {
             """
             plugins {
-                id("io.github.doug-hawley.monorepo-build-release-plugin")
+                id("com.bitmoxie.monorepo-build-release-plugin")
             }
 
             monorepo {

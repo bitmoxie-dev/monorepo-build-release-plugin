@@ -29,7 +29,7 @@ object StandardReleaseTestProject {
         File(projectDir, "build.gradle.kts").writeText(
             """
             plugins {
-                id("io.github.doug-hawley.monorepo-build-release-plugin")
+                id("com.bitmoxie.monorepo-build-release-plugin")
             }
 
             monorepo {
@@ -132,7 +132,7 @@ object StandardReleaseTestProject {
         File(projectDir, "build.gradle.kts").writeText(
             """
             plugins {
-                id("io.github.doug-hawley.monorepo-build-release-plugin")
+                id("com.bitmoxie.monorepo-build-release-plugin")
             }
 
             monorepo {

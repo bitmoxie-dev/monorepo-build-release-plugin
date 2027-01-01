@@ -5,7 +5,7 @@ plugins {
    id("com.gradle.plugin-publish") version "2.0.0"
 }
 
-group = "io.github.doug-hawley"
+group = "com.bitmoxie"
 version = "0.4.8" // x-release-please-version
 
 repositories {
@@ -118,12 +118,12 @@ tasks.withType<Test>().configureEach {
 }
 
 gradlePlugin {
-    website.set("https://github.com/doug-hawley/monorepo-build-release-plugin")
-    vcsUrl.set("https://github.com/doug-hawley/monorepo-build-release-plugin.git")
+    website.set("https://github.com/bitmoxie-dev/monorepo-build-release-plugin")
+    vcsUrl.set("https://github.com/bitmoxie-dev/monorepo-build-release-plugin.git")
 
     plugins {
         register("monorepoBuildReleasePlugin") {
-            id = "io.github.doug-hawley.monorepo-build-release-plugin"
+            id = "com.bitmoxie.monorepo-build-release-plugin"
             implementationClass = "io.github.doughawley.monorepo.MonorepoBuildReleasePlugin"
             displayName = "Monorepo Build & Release Plugin"
             description = "Selective change detection and per-project versioning for Gradle monorepos"

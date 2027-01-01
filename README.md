@@ -1,6 +1,6 @@
 # Monorepo Build Release Plugin
 
-[![CI](https://github.com/doug-hawley/monorepo-build-release-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/doug-hawley/monorepo-build-release-plugin/actions/workflows/ci.yml)
+[![CI](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/actions/workflows/ci.yml)
 
 A Gradle plugin for multi-module projects that uses git history to detect which projects have changed, enabling selective per-project builds and versioned releases.
 
@@ -20,9 +20,20 @@ Requires Gradle 7.0+, Java 17+, and Git in your PATH.
 
 ```kotlin
 plugins {
-    id("io.github.doug-hawley.monorepo-build-release-plugin") version "0.4.8" // x-release-please-version
+    id("com.bitmoxie.monorepo-build-release-plugin") version "0.4.8" // x-release-please-version
 }
 ```
+
+#### Upgrading from `io.github.doug-hawley.monorepo-build-release-plugin`
+
+Version 0.5.0 and later are published under a new plugin ID. Gradle treats it as a different plugin, so the old ID will not receive updates. To upgrade, replace the ID and version in your `plugins` block:
+
+```diff
+- id("io.github.doug-hawley.monorepo-build-release-plugin") version "<old version>"
++ id("com.bitmoxie.monorepo-build-release-plugin") version "<latest version>"
+```
+
+If you reference the plugin by Maven coordinates, the group changed from `io.github.doug-hawley` to `com.bitmoxie`. The `monorepo` and `monorepoProject` configuration, task names, git tags and Kotlin package names are unchanged.
 
 ### Builds
 
@@ -468,9 +479,9 @@ Other root-level files (README, CI config, docs, etc.) do not trigger this and r
 
 ## Support & Contributions
 
-- **Issues**: Report bugs or request features via [GitHub Issues](https://github.com/doug-hawley/monorepo-build-release-plugin/issues)
+- **Issues**: Report bugs or request features via [GitHub Issues](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/issues)
 - **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines
-- **Questions**: Start a discussion in [GitHub Discussions](https://github.com/doug-hawley/monorepo-build-release-plugin/discussions)
+- **Questions**: Start a discussion in [GitHub Discussions](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/discussions)
 
 ## License
 

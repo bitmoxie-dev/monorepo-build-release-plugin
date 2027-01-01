@@ -12,7 +12,7 @@ class BuildChangedProjectsTaskTest : FunSpec({
         val project = ProjectBuilder.builder().build()
 
         // when
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // then
         val task = project.tasks.findByName("buildChanged")
@@ -30,7 +30,7 @@ class BuildChangedProjectsTaskTest : FunSpec({
             .build()
 
         // when
-        rootProject.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        rootProject.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // then
         val subproject = rootProject.findProject(":sub")!!
@@ -45,7 +45,7 @@ class BuildChangedProjectsTaskTest : FunSpec({
         val project = ProjectBuilder.builder().build()
 
         // when
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // then
         val task = project.tasks.findByName("releaseChanged")
