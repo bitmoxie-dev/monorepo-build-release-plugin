@@ -15,7 +15,7 @@ class MonorepoBuildPluginTest : FunSpec({
         val project = ProjectBuilder.builder().build()
 
         // when
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // then
         val task = project.tasks.findByName("printChanged")
@@ -28,7 +28,7 @@ class MonorepoBuildPluginTest : FunSpec({
         val project = ProjectBuilder.builder().build()
 
         // when
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // then
         val extension = project.extensions.findByName("monorepo")
@@ -39,7 +39,7 @@ class MonorepoBuildPluginTest : FunSpec({
     test("extension has correct defaults") {
         // given
         val project = ProjectBuilder.builder().build()
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // when
         val rootExtension = project.extensions.getByType(MonorepoExtension::class.java)
@@ -55,7 +55,7 @@ class MonorepoBuildPluginTest : FunSpec({
     test("extension can be configured") {
         // given
         val project = ProjectBuilder.builder().build()
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
         val rootExtension = project.extensions.getByType(MonorepoExtension::class.java)
         val buildExtension = rootExtension.build
 
@@ -73,7 +73,7 @@ class MonorepoBuildPluginTest : FunSpec({
     test("task has correct group and description") {
         // given
         val project = ProjectBuilder.builder().build()
-        project.pluginManager.apply("io.github.doug-hawley.monorepo-build-release-plugin")
+        project.pluginManager.apply("com.bitmoxie.monorepo-build-release-plugin")
 
         // when
         val task = project.tasks.findByName("printChanged")

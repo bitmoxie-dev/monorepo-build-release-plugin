@@ -24,7 +24,7 @@ Thank you for your interest in contributing! This document provides guidelines a
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/doug-hawley/monorepo-build-release-plugin.git
+git clone https://github.com/bitmoxie-dev/monorepo-build-release-plugin.git
 cd monorepo-build-release-plugin
 ```
 
@@ -315,7 +315,7 @@ repositories {
 }
 
 plugins {
-    id("io.github.doug-hawley.monorepo-build-release-plugin") version "1.1.0"
+    id("com.bitmoxie.monorepo-build-release-plugin") version "1.1.0"
 }
 ```
 
@@ -369,8 +369,8 @@ git diff --staged --name-only
 
 ## Need Help?
 
-- **Questions**: Open a [GitHub Discussion](https://github.com/doug-hawley/monorepo-build-release-plugin/discussions)
-- **Bugs**: Report via [GitHub Issues](https://github.com/doug-hawley/monorepo-build-release-plugin/issues)
+- **Questions**: Open a [GitHub Discussion](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/discussions)
+- **Bugs**: Report via [GitHub Issues](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/issues)
 
 ## License
 
