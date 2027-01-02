@@ -19,7 +19,13 @@ jobs:
       - uses: googleapis/release-please-action@v4
         id: release
 
-  # Publish the plugin after a release is created
+  # Publish the plugin after a release is created.
+  #
+  # This job runs in the same workflow run as release-please-action above, not in response to
+  # the tag it creates: release-please-action creates that tag using the default GITHUB_TOKEN,
+  # and GitHub's anti-recursion rule means refs created that way never trigger a separate
+  # tag-push-triggered workflow. A previous standalone release.yml relied on exactly that
+  # trigger and, as a result, never ran — see git history for its removal.
   publish:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
@@ -37,7 +43,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Build plugin
+      - name: Build and test plugin
         run: ./gradlew build --no-daemon
 
       - name: Publish to Gradle Plugin Portal
@@ -45,6 +51,11 @@ jobs:
         env:
           GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+
+      - name: Attach jar to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" build/libs/*.jar --clobber
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v7

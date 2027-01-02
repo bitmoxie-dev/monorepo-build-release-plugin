@@ -10,7 +10,7 @@ Gradle plugin in Kotlin that detects changed projects based on git history for o
 
 - **Keep it simple**: Focus on code quality, not excessive documentation
 - **Make changes directly**: Update code and tests, don't create summary files
-- **Minimal documentation**: Only update README.md and CHANGELOG.md as needed
+- **Minimal documentation**: Only update README.md as needed (never hand-edit CHANGELOG.md — release-please generates it from commit messages)
 - **No status reports**: Don't create migration guides, scan reports, or summary files
 - **Let the code speak**: Use clear naming and KDoc instead of separate documentation files
 - **No completion files**: Never create files like `USERNAME_UPDATE_COMPLETE.md`, `SUMMARY.md`, `CODE_CHANGES.md`, `CONFIGURATION_PHASE_CHANGES.md`, `IMPLEMENTATION_SUMMARY.md`, or similar status/summary/documentation files at the end of tasks. Use the show_content tool to display summaries to the user instead.
@@ -194,33 +194,25 @@ if (exitCode == 0) {
 
 GitHub Actions workflows are configured in `.github/workflows/`:
 
-- **ci.yml**: Main CI pipeline that runs on every push and PR
-  - Tests on multiple OS (Ubuntu, macOS, Windows) and Java versions (11, 17, 21)
-  - Runs unit and functional tests
-  - Validates plugin descriptor
-  - Uploads test reports as artifacts
-  
-- **release.yml**: Release workflow triggered by version tags
-  - Creates GitHub releases
-  - Attaches built JAR artifacts
-  - Ready to publish to Gradle Plugin Portal (commented out)
-  
+- **ci.yml**: Runs on push to `main`/`develop`/`release-please**` and on PRs to `main`/`develop`
+  - `build`: matrix of Ubuntu/macOS × Java 17/21 — builds, then runs unit, integration, and functional tests; uploads test reports and (once, from ubuntu/Java 17) the built jar
+  - `code-quality`: runs `./gradlew check` and `./gradlew validatePlugins`
+  - `publish-local`: verifies `./gradlew publishToMavenLocal` succeeds
+
+- **release-please.yml**: on push to `main`, runs release-please to manage the release PR/tag/GitHub Release; on the run that actually creates a release, its own `publish` job builds, tests, publishes to the Gradle Plugin Portal, and attaches the jar to the release — all in that same workflow run. There is no separate tag-triggered release workflow: a tag created by this workflow's own `GITHUB_TOKEN` cannot trigger another workflow, so that split doesn't work. See `RELEASE_PLEASE_GUIDE.md`.
+
 - **dependabot.yml**: Automated dependency updates for GitHub Actions and Gradle dependencies
 
 ### Creating a Release
 
-1. Update version in `build.gradle.kts`
-2. Update `CHANGELOG.md`
-3. Commit changes
-4. Create and push a tag: `git tag v1.0.0 && git push origin v1.0.0`
-5. GitHub Actions will automatically create a release
+Never bump the version, edit `CHANGELOG.md`, or push a version tag manually — release-please does all of this from Conventional Commits on `main`. See `RELEASE_PLEASE_GUIDE.md`.
 
 ## When Adding New Features
 
 1. **Write tests first** using Kotest FunSpec style
 2. **Add configuration options** to `MonorepoBuildExtension` or `MonorepoReleaseExtension` if needed
 3. **Update documentation** in README.md
-4. **Add entries** to CHANGELOG.md
+4. **Use a Conventional Commit message** (`feat:`, `fix:`, etc.) — release-please generates the `CHANGELOG.md` entry from it; never hand-edit `CHANGELOG.md`
 5. **Consider backward compatibility** when changing public APIs
 6. **Validate with integration tests** if touching git operations
 
@@ -235,7 +227,7 @@ Before submitting changes, verify:
 - [ ] Git operations use ProcessBuilder with exit code checks
 - [ ] Paths are normalized for comparison
 - [ ] README.md is updated if user-facing behavior changes
-- [ ] CHANGELOG.md has an entry for the change (version history only)
+- [ ] Commit message uses a Conventional Commit prefix, so release-please generates the right `CHANGELOG.md` entry (never hand-edit `CHANGELOG.md`)
 - [ ] No unnecessary documentation files were created
 
 ## Terminal Command Workarounds
@@ -325,7 +317,7 @@ text shouldContain "substring"
 
 ## Version Management
 
-Follow semantic versioning (MAJOR.MINOR.PATCH). Update version in `build.gradle.kts`, document in CHANGELOG.md, and tag releases in git.
+Versioning, `CHANGELOG.md`, and tagging are all automated by release-please from Conventional Commit messages — see "Creating a Release" above and `RELEASE_PLEASE_GUIDE.md`.
 
 ## Additional Resources
 

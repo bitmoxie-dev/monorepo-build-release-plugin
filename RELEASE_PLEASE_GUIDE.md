@@ -7,11 +7,11 @@ This project uses [Release Please](https://github.com/googleapis/release-please)
 1. **Commit with conventional commit messages** to your main branch
 2. **Release Please automatically creates/updates a release PR** with:
    - Updated CHANGELOG.md
-   - Version bumps in build.gradle.kts and gradle.properties
+   - Version bumps in `build.gradle.kts` and the `x-release-please-version` marker in `README.md` (see `extra-files` in `release-please-config.json`; `gradle.properties` is not version-bumped)
    - GitHub release notes
-3. **Merge the release PR** to trigger:
-   - GitHub release creation
-   - Plugin publishing to Gradle Plugin Portal (if configured)
+3. **Merge the release PR** to trigger, in that same push's workflow run:
+   - Tag and GitHub release creation
+   - Plugin build, test, and publishing to the Gradle Plugin Portal — all via `.github/workflows/release-please.yml`'s own `publish` job, not a separate tag-triggered workflow (a tag created by the workflow's own `GITHUB_TOKEN` cannot trigger another workflow)
 
 ## Conventional Commit Format
 
@@ -25,8 +25,8 @@ This project uses [Release Please](https://github.com/googleapis/release-please)
 
 ### Commit Types
 
-- **feat**: A new feature (bumps MINOR version)
-- **fix**: A bug fix (bumps PATCH version)
+- **feat**: A new feature
+- **fix**: A bug fix
 - **docs**: Documentation only changes
 - **style**: Code style changes (formatting, etc.)
 - **refactor**: Code refactoring
@@ -36,9 +36,13 @@ This project uses [Release Please](https://github.com/googleapis/release-please)
 - **ci**: Changes to CI configuration
 - **chore**: Other changes that don't modify src or test files
 
-### Breaking Changes
+### Pre-1.0 versioning (current behavior)
 
-To trigger a MAJOR version bump, add `BREAKING CHANGE:` in the commit footer or use `!` after the type:
+`release-please-config.json` sets `bump-minor-pre-major: true` and `bump-patch-for-minor-pre-major: true`, which changes the usual semver bump rules while the version stays below `1.0.0` (confirmed by the actual changelog history, e.g. `0.4.5` → `0.4.6` for a plain `feat`, and `0.4.8` → `0.5.0` for a breaking `feat!`):
+
+- **feat** and **fix**: both bump **PATCH** (e.g. `0.4.5` → `0.4.6`)
+- **breaking change** (`!` after the type, or a `BREAKING CHANGE:` footer): bumps **MINOR**, not MAJOR (e.g. `0.4.8` → `0.5.0`)
+- The version will not reach `1.0.0` from commits alone — that requires either removing these two config flags or an explicit `Release-As:` footer (see below)
 
 ```
 feat!: remove support for Java 11
@@ -86,7 +90,7 @@ git push origin main
 Release Please automatically:
 - Creates/updates a "chore(main): release X.Y.Z" PR
 - Updates CHANGELOG.md with all changes since last release
-- Bumps version in build.gradle.kts and gradle.properties
+- Bumps version in build.gradle.kts and README.md (see `extra-files` in `release-please-config.json`)
 
 ### 3. Review and Merge
 Review the release PR and merge when ready:
@@ -95,10 +99,10 @@ Review the release PR and merge when ready:
 - Ensure CI passes
 
 ### 4. Release Published
-After merging the release PR:
+After merging the release PR, in the same `release-please.yml` workflow run:
 - GitHub release is automatically created
-- Plugin is published to Gradle Plugin Portal (requires secrets)
-- Release artifacts are attached
+- Plugin is built, tested, and published to the Gradle Plugin Portal (requires secrets)
+- The built jar is attached to the release
 
 ## Configuration Files
 
@@ -161,8 +165,8 @@ Get these credentials from: https://plugins.gradle.org/
 ## Converting Existing CHANGELOG
 
 Your current CHANGELOG.md is already in a compatible format. Release Please will:
-- Preserve existing entries under ## [1.0.0] and earlier
-- Add new entries under ## [Unreleased] → version when releasing
+- Preserve existing version entries
+- Add a new entry for each release as it's created
 - Maintain the Keep a Changelog format
 
 ## Tips
