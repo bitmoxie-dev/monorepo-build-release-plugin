@@ -321,13 +321,13 @@ plugins {
 
 ### Publishing to Gradle Plugin Portal
 
-Publishing is automated via GitHub Actions. See [PUBLISHING_GUIDE.md](PUBLISHING_GUIDE.md) for details.
+Publishing is automated via GitHub Actions. See [RELEASE_PLEASE_GUIDE.md](RELEASE_PLEASE_GUIDE.md) for details.
 
 **Requirements:**
 - `GRADLE_PUBLISH_KEY` secret configured in GitHub
 - `GRADLE_PUBLISH_SECRET` secret configured in GitHub
 
-The plugin is automatically published when a release PR is merged.
+The plugin is automatically published when the release-please PR is merged — `.github/workflows/release-please.yml`'s own `publish` job does the build, test, and publish in that same workflow run. Never push a version tag manually.
 
 ## Development Tips
 
