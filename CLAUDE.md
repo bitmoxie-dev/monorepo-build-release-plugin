@@ -31,8 +31,8 @@ After running tests, check results in `build/reports/tests/*/index.html` or `bui
 The plugin follows a data-flow pipeline executed during the Gradle configuration phase (`projectsEvaluated`):
 
 ```
-GitChangedFilesDetector  →  ProjectFileMapper  →  ProjectMetadataFactory  →  MonorepoProjects  →  Extension / Tasks
-(git diff/ls-files)          (file → project)       (dependency graph)        (transitive deps)     (results stored)
+GitRepository  →  GitChangedFilesDetector  →  ProjectFileMapper  →  ProjectMetadataFactory  →  MonorepoProjects  →  Extension / Tasks
+(git diff/ls-files)   (combine + filter)        (file → project)      (dependency graph)         (transitive deps)     (results stored)
 ```
 
 **Key classes** (all under `src/main/kotlin/io/github/doughawley/monorepo/`):
@@ -44,14 +44,17 @@ GitChangedFilesDetector  →  ProjectFileMapper  →  ProjectMetadataFactory  �
 | `MonorepoProjectExtension` | Per-subproject DSL wrapper (`monorepoProject { build { } release { } }`) |
 | `build/MonorepoBuildExtension` | Inner build config (`lastSuccessfulBuildTag`, `includeUntracked`, `excludePatterns`, `resolvedBaseRef`) and internal metadata storage |
 | `build/task/PrintChangedProjectsTask` | Reads pre-computed metadata from extension and outputs results |
-| `build/git/GitChangedFilesDetector` | Runs `git diff`, `git diff --cached`, and `git ls-files` to find changed files; applies exclude patterns |
+| `build/ChangedProjectsPrinter` | Formats the `printChanged` report text: directly changed vs. transitively affected projects, and the root-triggered all-affected note |
+| `build/git/GitRepository` | Shields callers from raw git command construction; runs `git diff`, `git diff --cached`, `git ls-files`, `git ls-remote`, and `git fetch` against the repository root |
+| `build/git/GitChangedFilesDetector` | Combines `GitRepository`'s ref-diff, working-tree, staged, and untracked results into one changed-file set; applies exclude patterns |
 | `build/domain/ProjectFileMapper` | Maps changed file paths to Gradle project paths |
 | `build/domain/ProjectMetadataFactory` | Builds dependency graph by introspecting Gradle `ProjectDependency` objects |
+| `build/domain/RootChangeImpactResolver` | Decides whether root-level changed files match the build-configuration allow-list (`settings.gradle(.kts)`, `buildSrc/**`, etc.), forcing every project to be treated as affected |
 | `build/domain/MonorepoProjects` | Container for all project metadata; computes changed projects with transitive dependency resolution |
 | `build/domain/ProjectMetadata` | Immutable data model; `hasChanges()` traverses transitive deps; `getTransitiveDependencies()` returns all upstream dep paths |
 | `release/MonorepoReleaseExtension` | Release configuration DSL (`globalTagPrefix`, `primaryBranchScope`) |
 | `release/task/ReleaseTask` | Creates versioned git tag for a subproject (patch releases from release branches) |
-| `release/git/GitTagScanner` | Finds the most recent version tag for a project prefix |
+| `release/git/GitTagScanner` | Finds the most recent version tag or release branch for a project prefix |
 | `release/git/GitReleaseExecutor` | Pushes tags and release branches via git; supports atomic multi-ref push |
 | `release/git/ReleaseBranchCreator` | Two-phase release branch creation: create locally → `git push --atomic` → rollback on failure; scans tags and branches for version resolution |
 | `build/git/LastSuccessfulBuildTagUpdater` | Force-updates and pushes the last-successful-build tag after successful builds |
@@ -76,6 +79,8 @@ The functional tests use a standard 5-module dependency tree (`common-lib` ← `
 | `PrintChangedFunctionalTest.kt` | `printChanged` |
 | `BuildChangedFunctionalTest.kt` | `buildChanged` |
 | `MonorepoPluginConfigurationTest.kt` | `printChanged` (configuration/exclude scenarios) |
+| `MonorepoPluginHierarchyNodeFunctionalTest.kt` | `printChanged` (intermediate hierarchy nodes, e.g. `:apps`, excluded from results) |
+| `MonorepoPluginNestedProjectFunctionalTest.kt` | `printChanged` (three-level-deep project hierarchies, e.g. `:services:billing:api`) |
 | `ReleaseTaskFunctionalTest.kt` | `release` (per-subproject) |
 | `PerProjectBuildChangedFunctionalTest.kt` | `:sub:buildChanged` (per-subproject) |
 | `ReleaseChangedFunctionalTest.kt` | `releaseChanged` |
@@ -111,9 +116,14 @@ Never use JUnit or `assertEquals` — use `shouldBe`, `shouldContain`, `shouldBe
 
 Only maintain `README.md`, `CHANGELOG.md`, and `CLAUDE.md`. Do not create summary files, migration guides, or status reports. Use KDoc for public APIs; keep inline comments minimal.
 
+**Keep documentation current with every change.** When a change adds, removes, renames, or moves a class; changes a task's behavior, a DSL property, or a default; or changes which files/tests cover a given task, update the same change's `CLAUDE.md` architecture table, `README.md` configuration reference, and any affected KDoc in that same commit/PR — not as a follow-up. Do not leave a class undocumented in `CLAUDE.md`'s table or a behavior undocumented in `README.md` just because the change's primary goal was elsewhere.
+
 ## Release Process
 
-1. Update version in `build.gradle.kts`
-2. Update `CHANGELOG.md`
-3. Commit, then tag: `git tag v1.x.x && git push origin v1.x.x`
-4. GitHub Actions creates the release automatically
+Releases are automated by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://conventionalcommits.org) on `main` — never hand-edit `CHANGELOG.md`, bump the version, or create a release tag manually.
+
+1. Merge commits to `main` with Conventional Commit prefixes (`feat:`, `fix:`, `docs:`, etc.); release-please reads these to determine the next version and changelog entries.
+2. release-please keeps an open release PR on `main` that bumps the version in `build.gradle.kts` and the `x-release-please-version` marker in `README.md`, and updates `CHANGELOG.md`.
+3. Merging that release PR makes `release-please-action` (in `.github/workflows/release-please.yml`) create the `vX.Y.Z` tag and GitHub Release, and run that workflow's own embedded `publish` job (`./gradlew build` + `publishPlugins`) in the same run.
+
+> **Known issue:** `.github/workflows/release.yml` is intended to react to that tag push — running `./gradlew check`, attaching the jar to the release, and publishing — but it never actually fires. `release-please-action` creates the tag using the default `GITHUB_TOKEN`, and GitHub's anti-recursion rule means refs created that way don't trigger other workflows. Confirmed via `gh run list --workflow=release.yml` (zero runs ever, despite 20+ releases) and `gh release view <tag> --json assets` (no jar attached to any release). The embedded `publish` job in `release-please.yml` described above is the only thing that actually runs. It already runs the full test suite (`./gradlew build` depends on `check`, which is a superset — verified via `./gradlew build --dry-run`), but it attaches no jar to the release and writes no richer release body. Fixing the token so `release.yml` fires without also removing its duplicate `publishPlugins` step would make every release publish to the Gradle Plugin Portal twice.
