@@ -472,14 +472,26 @@ class MonorepoBuildReleasePlugin : Plugin<Project> {
         }
         extension.monorepoProjects = monorepoProjects
 
-        val allAffectedProjects = timed(logger, "Affected-set filtering") {
+        val affectedProjectsResult = timed(logger, "Affected-set filtering") {
             computeAffectedProjects(project.rootProject, monorepoProjects, extension.additionalRootAffectsAllPatterns, logger)
         }
+        val allAffectedProjects = affectedProjectsResult.affectedProjects
         extension.allAffectedProjects = allAffectedProjects
+        extension.rootChangeTriggersAllAffected = affectedProjectsResult.rootTriggeredAll
 
         logger.info("Changed files count: ${changedFiles.size}")
         logger.info("All affected projects (including dependents): ${allAffectedProjects.joinToString(", ").ifEmpty { "none" }}")
     }
+
+    /**
+     * The result of [computeAffectedProjects]: the affected project paths, plus whether a
+     * root-level build-configuration change (not just any root-level change) is what forced
+     * every project into that set.
+     */
+    private data class AffectedProjectsResult(
+        val affectedProjects: Set<String>,
+        val rootTriggeredAll: Boolean
+    )
 
     /**
      * Computes the set of affected project paths, treating every project as affected when a
@@ -491,23 +503,24 @@ class MonorepoBuildReleasePlugin : Plugin<Project> {
         monorepoProjects: MonorepoProjects,
         extraRootAffectsAllPatterns: List<String>,
         logger: Logger
-    ): Set<String> {
+    ): AffectedProjectsResult {
         val changedPaths = monorepoProjects.getChangedProjectPaths()
         val rootMetadata = monorepoProjects.findProjectByName(":")
         val triggeringRootFiles = RootChangeImpactResolver.triggeringFiles(
             rootMetadata?.changedFiles.orEmpty(),
             extraRootAffectsAllPatterns
         )
+        val rootTriggeredAll = triggeringRootFiles.isNotEmpty()
 
-        if (triggeringRootFiles.isNotEmpty()) {
+        if (rootTriggeredAll) {
             logger.lifecycle(
                 "Root-level build configuration changed (${triggeringRootFiles.joinToString(", ")}) — " +
                 "treating all projects as affected."
             )
         }
 
-        val candidatePaths = if (triggeringRootFiles.isNotEmpty()) monorepoProjects.getAllProjectPaths() else changedPaths
-        return candidatePaths
+        val candidatePaths = if (rootTriggeredAll) monorepoProjects.getAllProjectPaths() else changedPaths
+        val affectedProjects = candidatePaths
             .filter { path ->
                 path != ":" && hasBuildFile(rootProject, path).also { hasBuild ->
                     if (!hasBuild) {
@@ -516,6 +529,7 @@ class MonorepoBuildReleasePlugin : Plugin<Project> {
                 }
             }
             .toSet()
+        return AffectedProjectsResult(affectedProjects, rootTriggeredAll)
     }
 
     /**

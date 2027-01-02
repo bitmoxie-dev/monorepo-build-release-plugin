@@ -44,7 +44,8 @@ abstract class PrintChangedProjectsTask : DefaultTask() {
         logger.lifecycle(ChangedProjectsPrinter().buildReport(
             header = header,
             monorepoProjects = buildExtension.monorepoProjects,
-            allAffectedProjects = buildExtension.allAffectedProjects
+            allAffectedProjects = buildExtension.allAffectedProjects,
+            rootChangeTriggersAllAffected = buildExtension.rootChangeTriggersAllAffected
         ))
     }
 }

@@ -76,6 +76,15 @@ open class MonorepoBuildExtension {
         internal set
 
     /**
+     * True when a root-level change matched [io.github.doughawley.monorepo.build.domain.RootChangeImpactResolver]'s
+     * build-configuration allow-list, forcing every project into [allAffectedProjects] regardless of the
+     * dependency graph. False when root has no changes, or its changes are cosmetic-only (e.g. README, CI config).
+     * Available after configuration phase completes.
+     */
+    var rootChangeTriggersAllAffected: Boolean = false
+        internal set
+
+    /**
      * Guards against concurrent metadata computation under --parallel builds.
      * The first thread to win compareAndSet(false, true) performs the computation;
      * all others see true and skip it.
