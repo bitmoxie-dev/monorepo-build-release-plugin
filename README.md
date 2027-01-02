@@ -20,7 +20,7 @@ Requires Gradle 7.0+, Java 17+, and Git in your PATH.
 
 ```kotlin
 plugins {
-    id("com.bitmoxie.monorepo-build-release-plugin") version "0.4.8" // x-release-please-version
+    id("com.bitmoxie.monorepo-build-release-plugin") version "0.5.0" // x-release-please-version
 }
 ```
 

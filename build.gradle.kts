@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.bitmoxie"
-version = "0.4.8" // x-release-please-version
+version = "0.5.0" // x-release-please-version
 
 repositories {
     mavenCentral()
