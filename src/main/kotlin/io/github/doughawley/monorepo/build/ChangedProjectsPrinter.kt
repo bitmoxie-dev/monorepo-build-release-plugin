@@ -15,16 +15,20 @@ class ChangedProjectsPrinter {
      *
      * @param header The first line of the report (e.g. "Changed projects:" or "Changed projects (since abc123):")
      * @param monorepoProjects All monorepo projects with their metadata and change information
-     * @param allAffectedProjects The actual affected-set `buildChanged`/`releaseChanged` will use. When this is
-     *        larger than what the dependency graph alone would show — i.e. a root-level build-configuration
-     *        change forced every project to be treated as affected (see issue #205) — a trailing note is
-     *        appended so the report doesn't understate what will actually be built/released.
+     * @param allAffectedProjects The actual affected-set `buildChanged`/`releaseChanged` will use. When
+     *        [rootChangeTriggersAllAffected] is true — i.e. a root-level build-configuration change forced
+     *        every project to be treated as affected (see issue #205) — a trailing note is appended so the
+     *        report doesn't understate what will actually be built/released.
+     * @param rootChangeTriggersAllAffected Whether root's changed files actually matched the build-configuration
+     *        allow-list (not merely whether root has any direct change at all — a cosmetic root-level change,
+     *        e.g. README.md, must not trigger this note even if other projects are separately affected).
      * @return The formatted report string ready to be passed to a logger
      */
     fun buildReport(
         header: String,
         monorepoProjects: MonorepoProjects,
-        allAffectedProjects: Set<String> = emptySet()
+        allAffectedProjects: Set<String> = emptySet(),
+        rootChangeTriggersAllAffected: Boolean = false
     ): String {
         val changedProjectPaths = monorepoProjects.getChangedProjectPaths().toSet()
         if (changedProjectPaths.isEmpty()) {
@@ -63,7 +67,7 @@ class ChangedProjectsPrinter {
             }
         }
 
-        if (":" in directlyChangedPaths && allAffectedProjects.isNotEmpty()) {
+        if (rootChangeTriggersAllAffected && allAffectedProjects.isNotEmpty()) {
             sb.appendLine()
             sb.appendLine(
                 "Root-level build configuration changed — all ${allAffectedProjects.size} " +

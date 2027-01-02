@@ -124,7 +124,7 @@ class ChangedProjectsPrinterTest : FunSpec({
         result shouldContain "affected via :api, :core"
     }
 
-    test("appends all-affected note when root changed and allAffectedProjects is non-empty") {
+    test("appends all-affected note when root change triggers all-affected and allAffectedProjects is non-empty") {
         // given: root changed (e.g. a build-configuration file), forcing every project affected
         val rootMetadata = ProjectMetadata("my-project", ":", changedFiles = listOf("settings.gradle.kts"))
         val apiMetadata = ProjectMetadata("api", ":api")
@@ -135,7 +135,8 @@ class ChangedProjectsPrinterTest : FunSpec({
         val result = printer.buildReport(
             header = "Changed projects:",
             monorepoProjects = MonorepoProjects(listOf(rootMetadata, apiMetadata, appMetadata)),
-            allAffectedProjects = setOf(":api", ":app")
+            allAffectedProjects = setOf(":api", ":app"),
+            rootChangeTriggersAllAffected = true
         )
 
         // then
@@ -153,6 +154,26 @@ class ChangedProjectsPrinterTest : FunSpec({
         val result = printer.buildReport(
             header = "Changed projects:",
             monorepoProjects = MonorepoProjects(listOf(rootMetadata))
+        )
+
+        // then
+        result shouldNotContain "Root-level build configuration changed"
+    }
+
+    test("omits all-affected note when rootChangeTriggersAllAffected is false even if root itself directly changed") {
+        // given: root has a direct change (e.g. README.md — cosmetic, not a build-config trigger) and,
+        // unrelated, :api is separately affected by its own direct change. The note must not fire merely
+        // because root appears in the directly-changed set; only an actual root-trigger should cause it.
+        val rootMetadata = ProjectMetadata("my-project", ":", changedFiles = listOf("README.md"))
+        val apiMetadata = ProjectMetadata("api", ":api", changedFiles = listOf("api/src/main/kotlin/Api.kt"))
+        val printer = ChangedProjectsPrinter()
+
+        // when
+        val result = printer.buildReport(
+            header = "Changed projects:",
+            monorepoProjects = MonorepoProjects(listOf(rootMetadata, apiMetadata)),
+            allAffectedProjects = setOf(":api"),
+            rootChangeTriggersAllAffected = false
         )
 
         // then
