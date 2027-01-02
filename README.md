@@ -16,13 +16,15 @@ A Gradle plugin for multi-module projects that uses git history to detect which 
 
 ### Apply the plugin
 
-Requires Gradle 7.0+, Java 17+, and Git in your PATH.
+Requires Gradle 8.5+, Java 17+, and Git in your PATH.
 
 ```kotlin
 plugins {
     id("com.bitmoxie.monorepo-build-release-plugin") version "0.5.0" // x-release-please-version
 }
 ```
+
+> **Note:** This plugin is incompatible with the Gradle configuration cache because it executes git commands during the configuration phase. If your build enables it (`org.gradle.configuration-cache=true` or `--configuration-cache`), applying this plugin fails fast with a clear error — disable the configuration cache to use this plugin.
 
 #### Upgrading from `io.github.doug-hawley.monorepo-build-release-plugin`
 
@@ -383,8 +385,12 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - run: ./gradlew $(echo "${GITHUB_REF_NAME}" | sed 's|release/|:|;s|/v.*||'):release
+      - run: |
+          PROJECT_PATH=$(echo "${GITHUB_REF_NAME}" | sed -E 's#^release/##; s#/v[0-9]+\.[0-9]+\.x$##; s#/#:#g')
+          ./gradlew ":${PROJECT_PATH}:release"
 ```
+
+> Project prefixes derived from nested Gradle paths contain `/` (e.g. `:apps:app1` → `apps/app1`), so the branch-to-task conversion must turn *every* remaining `/` into `:`, not just the one after `release/`.
 
 > **Warning:** GitHub Actions does **not** trigger workflows from pushes made with the default `GITHUB_TOKEN`. This is a deliberate safeguard against recursive workflows, but it means the release branches created by `releaseChanged` will **not** automatically trigger patch release workflows.
 >

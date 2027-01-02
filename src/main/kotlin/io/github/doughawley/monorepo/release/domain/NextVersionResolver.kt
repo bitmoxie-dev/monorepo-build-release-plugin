@@ -7,18 +7,12 @@ package io.github.doughawley.monorepo.release.domain
 object NextVersionResolver {
 
     /**
-     * Resolves the next version for a patch release from a release branch.
-     *
-     * @param latestInLine the highest existing version within this version line, or null if no tags exist for it
-     * @param major the major version from the release branch name
-     * @param minor the minor version from the release branch name
-     * @param scope the bump scope (always PATCH on release branches)
-     */
-    /**
      * Resolves the next version for a release from the primary branch.
      *
      * @param latestVersion the highest existing version across all version lines, or null if no tags exist
      * @param scope the bump scope (major or minor)
+     * @param minimumVersion optional version floor for adoption scenarios; when higher than [latestVersion],
+     *        the bump is applied to this instead
      */
     fun forMainBranch(
         latestVersion: SemanticVersion?,
@@ -41,6 +35,14 @@ object NextVersionResolver {
         }
     }
 
+    /**
+     * Resolves the next version for a patch release from a release branch.
+     *
+     * @param latestInLine the highest existing version within this version line, or null if no tags exist for it
+     * @param major the major version from the release branch name
+     * @param minor the minor version from the release branch name
+     * @param scope the bump scope (always PATCH on release branches)
+     */
     fun forReleaseBranch(latestInLine: SemanticVersion?, major: Int, minor: Int, scope: Scope): SemanticVersion {
         return if (latestInLine == null) {
             SemanticVersion(major, minor, 0)
