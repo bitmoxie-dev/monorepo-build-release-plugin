@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.5.1](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/compare/v0.5.0...v0.5.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* avoid false-positive root-change note in printChanged report ([3c2dfa1](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/commit/3c2dfa1dd227a628d20084e25fcb5bf01abcb0b0))
+
 ## [0.5.0](https://github.com/bitmoxie-dev/monorepo-build-release-plugin/compare/v0.4.8...v0.5.0) (2027-01-02)
 
 
